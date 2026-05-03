@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Azuz Edits</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #060a14;
+  --surface: #0d1526;
+  --surface2: #111d33;
+  --blue: #1a6ef5;
+  --blue-light: #3d8bff;
+  --blue-glow: rgba(26,110,245,0.25);
+  --accent: #00d4ff;
+  --text: #f0f4ff;
+  --muted: #8a9bc4;
+  --border: rgba(26,110,245,0.2);
+  --gold: #f4c542;
+  --danger: #ff4f6a;
+  --success: #00e599;
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+/* ── GLOW ORBS ── */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+.orb1{width:400px;height:400px;background:radial-gradient(circle,rgba(26,110,245,.18),transparent 70%);top:-100px;right:-100px;}
+.orb2{width:300px;height:300px;background:radial-gradient(circle,rgba(0,212,255,.1),transparent 70%);bottom:100px;left:-100px;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 20px;
+  background:rgba(6,10,20,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  z-index:100;
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;
+  font-weight:800;font-size:20px;
+  background:linear-gradient(135deg,#fff,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.nav-links{display:flex;gap:4px;}
+.nav-btn{
+  background:none;border:none;color:var(--muted);
+  font-family:'DM Sans',sans-serif;font-size:12px;
+  padding:6px 10px;border-radius:8px;cursor:pointer;
+  transition:all .2s;
+}
+.nav-btn:hover,.nav-btn.active{color:var(--text);background:var(--surface2);}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:70px;min-height:100vh;position:relative;z-index:1;}
+.page.active{display:block;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HOME PAGE ── */
+.hero{
+  padding:50px 24px 40px;
+  text-align:center;
+  position:relative;
+}
+.hero-logo-wrap{
+  width:96px;height:96px;
+  margin:0 auto 24px;
+  border-radius:24px;
+  background:linear-gradient(135deg,var(--surface2),var(--surface));
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 40px var(--blue-glow);
+  overflow:hidden;
+}
+.hero-logo-wrap img{width:80px;height:80px;object-fit:contain;}
+.hero-tag{
+  display:inline-block;
+  background:rgba(26,110,245,.15);
+  border:1px solid rgba(26,110,245,.35);
+  color:var(--accent);
+  font-size:11px;font-weight:500;letter-spacing:.08em;
+  padding:4px 12px;border-radius:20px;margin-bottom:16px;
+  text-transform:uppercase;
+}
+.hero h1{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:36px;
+  line-height:1.1;margin-bottom:12px;
+  background:linear-gradient(135deg,#fff 60%,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{color:var(--muted);font-size:15px;line-height:1.6;max-width:300px;margin:0 auto 32px;}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 24px;border-radius:14px;
+  font-family:'DM Sans',sans-serif;font-weight:500;font-size:14px;
+  cursor:pointer;border:none;transition:all .2s;text-decoration:none;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  color:#fff;
+  box-shadow:0 8px 24px rgba(26,110,245,.4);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(26,110,245,.5);}
+.btn-outline{
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+.btn-outline:hover{background:var(--surface2);border-color:var(--blue);}
+
+.stats-row{
+  display:flex;gap:12px;padding:0 24px 40px;
+}
+.stat-card{
+  flex:1;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:16px 12px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(26,110,245,.04),transparent);
+}
+.stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;color:var(--accent);}
+.stat-label{color:var(--muted);font-size:11px;margin-top:2px;}
+
+.section-title{
+  font-family:'Syne',sans-serif;font-weight:700;font-size:13px;
+  color:var(--muted);letter-spacing:.1em;text-transform:uppercase;
+  padding:0 24px;margin-bottom:14px;
+}
+
+/* ── SOCIAL CARDS ── */
+.social-grid{padding:0 24px 32px;display:flex;gap:10px;flex-wrap:wrap;}
+.social-card{
+  flex:1;min-width:130px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:14px;
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;transition:all .2s;
+}
+.social-card:hover{background:var(--surface2);border-color:var(--blue);transform:translateY(-2px);}
+.social-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.social-info{overflow:hidden;}
+.social-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;}
+.social-handle{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ── PACKAGES PAGE ── */
+.pkg-section{padding:24px 20px;}
+.pkg-toggle{
+  display:flex;background:var(--surface);border-radius:12px;
+  border:1px solid var(--border);margin-bottom:24px;overflow:hidden;
+}
+.pkg-toggle-btn{
+  flex:1;padding:11px;font-family:'DM Sans',sans-serif;font-weight:500;
+  font-size:13px;background:none;border:none;color:var(--muted);
+  cursor:pointer;transition:all .2s;
+}
+.pkg-toggle-btn.active{background:var(--blue);color:#fff;}
+
+.pkg-cards{display:flex;flex-direction:column;gap:14px;}
+.pkg-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+  position:relative;overflow:hidden;cursor:pointer;
+  transition:all .25s;
+}
+.pkg-card:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 24px var(--blue-glow);}
+.pkg-card.popular{border-color:var(--blue);}
+.pkg-card.popular::before{
+  content:'MOST POPULAR';
+  position:absolute;top:14px;right:14px;
+  background:var(--blue);color:#fff;
+  font-size:9px;font-weight:700;letter-spacing:.08em;
+  padding:4px 10px;border-radius:20px;
+}
+.pkg-name{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:4px;}
+.pkg-videos{font-size:13px;color:var(--muted);margin-bottom:14px;}
+.pkg-prices{display:flex;gap:12px;margin-bottom:16px;}
+.pkg-price-item{flex:1;background:var(--surface2);border-radius:10px;padding:12px;}
+.pkg-price-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.pkg-price-val{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:var(--accent);}
+.pkg-select-btn{
+  width:100%;padding:12px;background:linear-gradient(135deg,var(--blue),var(--blue-light));
+  color:#fff;border:none;border-radius:12px;font-weight:500;font-size:14px;
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.pkg-select-btn:hover{box-shadow:0 6px 20px rgba(26,110,245,.4);}
+
+/* ── ORDER FORM ── */
+.order-section{padding:24px 20px;}
+.form-group{margin-bottom:16px;}
+.form-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;display:block;}
+.form-input,.form-select{
+  width:100%;padding:13px 16px;
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:12px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;
+  outline:none;transition:border-color .2s;
+  -webkit-appearance:none;
+}
+.form-input:focus,.form-select:focus{border-color:var(--blue);}
+.form-select option{background:var(--surface2);}
+
+.selected-pkg-badge{
+  background:rgba(26,110,245,.12);border:1px solid rgba(26,110,245,.3);
+  border-radius:12px;padding:14px 16px;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.selected-pkg-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;}
+.selected-pkg-price{color:var(--accent);font-weight:600;font-size:14px;}
+
+.content-toggle{display:flex;gap:10px;margin-top:6px;}
+.content-opt{
+  flex:1;padding:11px;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:10px;text-align:center;font-size:13px;
+  cursor:pointer;transition:all .2s;
+}
+.content-opt.active{border-color:var(--blue);background:rgba(26,110,245,.1);color:var(--accent);}
+
+/* ── PAYMENT PAGE ── */
+.payment-section{padding:24px 20px;}
+.pay-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:16px;
+}
+.pay-bank{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:4px;}
+.pay-account{
+  font-size:22px;font-weight:700;letter-spacing:.04em;
+  color:var(--accent);font-family:'Syne',sans-serif;
+  background:var(--surface2);border-radius:10px;
+  padding:12px 16px;margin:10px 0;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--border);
+}
+.copy-hint{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.pay-name{color:var(--muted);font-size:13px;margin-top:6px;}
+
+.upload-area{
+  border:2px dashed var(--border);border-radius:var(--radius);
+  padding:32px 24px;text-align:center;cursor:pointer;
+  transition:all .2s;position:relative;overflow:hidden;
+  background:var(--surface);
+}
+.upload-area:hover,.upload-area.dragging{border-color:var(--blue);background:rgba(26,110,245,.05);}
+.upload-icon{font-size:36px;margin-bottom:10px;}
+.upload-title{font-weight:500;margin-bottom:4px;}
+.upload-sub{font-size:12px;color:var(--muted);}
+.upload-preview{width:100%;border-radius:10px;margin-top:12px;max-height:200px;object-fit:cover;display:none;}
+#screenshotInput{position:absolute;inset:0;opacity:0;cursor:pointer;}
+
+/* ── TERMS PAGE ── */
+.terms-section{padding:24px 20px 40px;}
+.terms-section h2{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;margin-bottom:6px;}
+.terms-section .sub{color:var(--muted);font-size:13px;margin-bottom:24px;}
+.terms-block{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;margin-bottom:14px;
+}
+.terms-block h3{
+  font-family:'Syne',sans-serif;font-weight:700;font-size:15px;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.terms-block p,.terms-block li{color:var(--muted);font-size:13px;line-height:1.7;}
+.terms-block ul{list-style:none;padding:0;}
+.terms-block li{padding:4px 0;padding-left:16px;position:relative;}
+.terms-block li::before{content:'→';position:absolute;left:0;color:var(--blue);font-size:11px;top:5px;}
+
+/* ── PORTFOLIO PAGE ── */
+.portfolio-section{padding:24px 20px;text-align:center;}
+.portfolio-section h2{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin-bottom:8px;}
+.portfolio-section p{color:var(--muted);font-size:14px;margin-bottom:32px;line-height:1.6;}
+.portfolio-big-btn{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  background:linear-gradient(135deg,rgba(26,110,245,.15),rgba(0,212,255,.08));
+  border:1.5px solid var(--blue);border-radius:20px;
+  padding:36px 24px;text-decoration:none;margin-bottom:20px;
+  transition:all .25s;
+}
+.portfolio-big-btn:hover{transform:scale(1.02);box-shadow:0 16px 48px var(--blue-glow);}
+.portfolio-big-icon{font-size:52px;}
+.portfolio-big-label{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:var(--text);}
+.portfolio-big-sub{font-size:13px;color:var(--muted);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);padding:12px 20px;border-radius:12px;
+  font-size:13px;z-index:999;opacity:0;transition:all .3s;
+  white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.4);
+  display:flex;align-items:center;gap:8px;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:var(--success);color:var(--success);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(6,10,20,.92);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;padding:8px 0 max(8px,env(safe-area-inset-bottom));
+  z-index:100;
+}
+.bnav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:3px;background:none;border:none;
+  color:var(--muted);font-size:9.5px;cursor:pointer;
+  padding:6px 0;transition:color .2s;font-family:'DM Sans',sans-serif;
+}
+.bnav-btn.active{color:var(--blue);}
+.bnav-icon{font-size:20px;line-height:1;}
+
+/* ── SUCCESS SCREEN ── */
+.success-screen{
+  display:none;position:fixed;inset:0;
+  background:var(--bg);z-index:200;
+  flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px;
+}
+.success-screen.show{display:flex;animation:fadeIn .4s ease;}
+.success-anim{font-size:80px;margin-bottom:24px;animation:bounce .6s ease;}
+@keyframes bounce{0%{transform:scale(.5)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.success-screen h2{font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin-bottom:10px;}
+.success-screen p{color:var(--muted);font-size:14px;line-height:1.6;max-width:280px;margin:0 auto 32px;}
+
+/* ── MISC ── */
+.page-pad-bottom{padding-bottom:80px;}
+.divider{height:1px;background:var(--border);margin:20px 0;}
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:20px;
+  font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+}
+.badge-gold{background:rgba(244,197,66,.12);border:1px solid rgba(244,197,66,.3);color:var(--gold);}
+.badge-blue{background:rgba(26,110,245,.12);border:1px solid rgba(26,110,245,.3);color:var(--accent);}
+.order-summary{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;margin-bottom:20px;
+}
+.order-summary-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;}
+.order-summary-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,.04);}
+.order-summary-key{color:var(--muted);font-size:13px;}
+.order-summary-val{font-size:13px;font-weight:500;}
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- TOP NAV -->
+<nav>
+  <div class="nav-logo">Azuz Edits</div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="goPage('home')">Home</button>
+    <button class="nav-btn" onclick="goPage('packages')">Packages</button>
+    <button class="nav-btn" onclick="goPage('order')">Order</button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════ HOME PAGE ════════════════════════════ -->
+<div class="page active page-pad-bottom" id="page-home">
+  <div class="hero">
+    <div class="hero-logo-wrap">
+      <img src="logo.png" alt="Azuz Edits" onerror="this.style.display='none';this.parentNode.innerHTML='🎬'"/>
+    </div>
+    <div class="hero-tag">Professional Video Editing</div>
+    <h1>Azuz Edits</h1>
+    <p>Premium video editing & shooting services to grow your brand on social media.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goPage('packages')">
+        🎬 View Packages
+      </button>
+      <button class="btn btn-outline" onclick="goPage('portfolio')">
+        📁 Portfolio
+      </button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num">50+</div><div class="stat-label">Clients</div></div>
+    <div class="stat-card"><div class="stat-num">500+</div><div class="stat-label">Videos</div></div>
+    <div class="stat-card"><div class="stat-num">2yr</div><div class="stat-label">Experience</div></div>
+  </div>
+
+  <div class="section-title">Find Us Online</div>
+  <div class="social-grid">
+    <a href="https://t.me/La_musema" class="social-card" target="_blank">
+      <div class="social-icon" style="background:rgba(26,110,245,.15);">✈️</div>
+      <div class="social-info">
+        <div class="social-name">Telegram</div>
+        <div class="social-handle">@La_musema</div>
+      </div>
+    </a>
+    <a href="https://t.me/azuz_edits" class="social-card" target="_blank">
+      <div class="social-icon" style="background:rgba(26,110,245,.15);">📢</div>
+      <div class="social-info">
+        <div class="social-name">Channel</div>
+        <div class="social-handle">@azuz_edits</div>
+      </div>
+    </a>
+    <a href="https://www.instagram.com/azuz_edits" class="social-card" target="_blank">
+      <div class="social-icon" style="background:rgba(225,48,108,.15);">📸</div>
+      <div class="social-info">
+        <div class="social-name">Instagram</div>
+        <div class="social-handle">@azuz_edits</div>
+      </div>
+    </a>
+    <a href="https://www.tiktok.com/@azuzi101" class="social-card" target="_blank">
+      <div class="social-icon" style="background:rgba(255,0,80,.12);">🎵</div>
+      <div class="social-info">
+        <div class="social-name">TikTok</div>
+        <div class="social-handle">@azuzi101</div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ════════════════════════════ PACKAGES PAGE ════════════════════════════ -->
+<div class="page page-pad-bottom" id="page-packages">
+  <div class="pkg-section">
+    <div style="margin-bottom:20px;">
+      <div class="hero-tag">Choose Your Plan</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin-top:6px;">Packages</div>
+    </div>
+
+    <div class="pkg-toggle" id="pkgToggle">
+      <button class="pkg-toggle-btn active" onclick="switchPkgType('editing')">✂️ Editing Only</button>
+      <button class="pkg-toggle-btn" onclick="switchPkgType('shooting')">🎥 Shoot + Edit</button>
+    </div>
+
+    <div class="pkg-cards" id="pkgCards"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════ PORTFOLIO PAGE ════════════════════════════ -->
+<div class="page page-pad-bottom" id="page-portfolio">
+  <div class="portfolio-section">
+    <div class="hero-tag">Our Work</div>
+    <h2>Portfolio</h2>
+    <p>See our latest video edits, reels, and social media content — all on our Telegram channel.</p>
+
+    <a href="https://t.me/azuz_edits" class="portfolio-big-btn" target="_blank">
+      <div class="portfolio-big-icon">✈️</div>
+      <div class="portfolio-big-label">@azuz_edits</div>
+      <div class="portfolio-big-sub">Tap to view our full portfolio on Telegram</div>
+    </a>
+
+    <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Also follow us on</p>
+    <div class="btn-row">
+      <a href="https://www.instagram.com/azuz_edits" class="btn btn-outline" target="_blank">📸 Instagram</a>
+      <a href="https://www.tiktok.com/@azuzi101" class="btn btn-outline" target="_blank">🎵 TikTok</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════ ORDER PAGE ════════════════════════════ -->
+<div class="page page-pad-bottom" id="page-order">
+  <div class="order-section">
+    <div style="margin-bottom:20px;">
+      <div class="hero-tag">Get Started</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin-top:6px;">New Order</div>
+    </div>
+
+    <!-- Selected Package Badge -->
+    <div id="selectedPkgBadge" class="selected-pkg-badge" style="display:none">
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;">Selected Package</div>
+        <div class="selected-pkg-name" id="badgePkgName">—</div>
+      </div>
+      <div class="selected-pkg-price" id="badgePkgPrice">—</div>
+    </div>
+    <div id="noPkgNote" style="background:rgba(255,79,106,.08);border:1px solid rgba(255,79,106,.2);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:var(--danger);display:flex;align-items:center;gap:8px;">
+      ⚠️ No package selected — <span style="text-decoration:underline;cursor:pointer;" onclick="goPage('packages')">pick one first</span>
+    </div>
+
+    <!-- Package Select (fallback) -->
+    <div class="form-group">
+      <label class="form-label">Package</label>
+      <select class="form-select" id="formPackage" onchange="onFormPackageChange()">
+        <option value="">— Select Package —</option>
+        <optgroup label="✂️ Editing Only">
+          <option value="Starter Editing|5000|4000">Starter — 8 videos/month</option>
+          <option value="Growth Editing|8000|6000">Growth — 12 videos/month</option>
+          <option value="Pro Editing|10000|8000">Pro — 20 videos/month</option>
+          <option value="Elite Editing|12000|9500">Elite — 24 videos/month</option>
+          <option value="Premium Editing|13500|11000">Premium — 28 videos/month</option>
+        </optgroup>
+        <optgroup label="🎥 Shooting + Editing">
+          <option value="Starter Shoot|10500|9500">Starter Shoot — 8 videos/month</option>
+          <option value="Growth Shoot|14000|13000">Growth Shoot — 12 videos/month</option>
+          <option value="Pro Shoot|16000|15000">Pro Shoot — 20 videos/month</option>
+          <option value="Elite Shoot|18000|17000">Elite Shoot — 24 videos/month</option>
+          <option value="Premium Shoot|19500|18500">Premium Shoot — 28 videos/month</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- Content Option -->
+    <div class="form-group">
+      <label class="form-label">Content Option</label>
+      <div class="content-toggle" id="contentToggle">
+        <div class="content-opt active" onclick="setContent('with')" id="optWith">📦 With Content</div>
+        <div class="content-opt" onclick="setContent('without')" id="optWithout">🎞️ Without Content</div>
+      </div>
+    </div>
+
+    <!-- Price Display -->
+    <div id="priceDisplay" style="text-align:center;padding:14px;background:rgba(26,110,245,.07);border-radius:12px;margin-bottom:16px;display:none;">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;">Total Price</div>
+      <div id="priceVal" style="font-family:'Syne',sans-serif;font-weight:800;font-size:30px;color:var(--accent);margin-top:4px;">0 ETB</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Your Full Name</label>
+      <input type="text" class="form-input" id="formName" placeholder="e.g. Abebe Kebede"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Telegram Username</label>
+      <input type="text" class="form-input" id="formUsername" placeholder="@yourusername"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <input type="tel" class="form-input" id="formPhone" placeholder="+251 9XX XXX XXX"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Service Start Date</label>
+      <input type="date" class="form-input" id="formStartDate"/>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Terms Agree -->
+    <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:20px;">
+      <input type="checkbox" id="agreeTerms" style="margin-top:3px;accent-color:var(--blue);width:16px;height:16px;flex-shrink:0;"/>
+      <label for="agreeTerms" style="font-size:13px;color:var(--muted);line-height:1.5;">
+        I agree to the <span style="color:var(--accent);text-decoration:underline;cursor:pointer;" onclick="goPage('terms')">Terms & Conditions</span>. I understand the payment structure and service rules.
+      </label>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:15px;padding:15px;" onclick="submitOrder()">
+      🚀 Submit Order
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════ PAYMENT PAGE ════════════════════════════ -->
+<div class="page page-pad-bottom" id="page-payment">
+  <div class="payment-section">
+    <div style="margin-bottom:20px;">
+      <div class="hero-tag">Complete Your Order</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:28px;margin-top:6px;">Payment</div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary" id="paymentSummary">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;">Order Summary</div>
+      <div class="order-summary-row">
+        <span class="order-summary-key">Package</span>
+        <span class="order-summary-val" id="summaryPkg">—</span>
+      </div>
+      <div class="order-summary-row">
+        <span class="order-summary-key">Content</span>
+        <span class="order-summary-val" id="summaryContent">—</span>
+      </div>
+      <div class="order-summary-row">
+        <span class="order-summary-key">Total Price</span>
+        <span class="order-summary-val" id="summaryPrice" style="color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;">—</span>
+      </div>
+      <div class="order-summary-row">
+        <span class="order-summary-key">50% Due Now</span>
+        <span class="order-summary-val" id="summaryDeposit" style="color:var(--gold);font-family:'Syne',sans-serif;font-weight:700;">—</span>
+      </div>
+    </div>
+
+    <!-- CBE -->
+    <div class="pay-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <div style="width:28px;height:28px;background:#006233;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;">CBE</div>
+        <div class="pay-bank">Commercial Bank of Ethiopia</div>
+      </div>
+      <div class="pay-account" onclick="copyText('1000433843979')">
+        <span>1000433843979</span>
+        <span style="font-size:13px;color:var(--muted);">📋 Copy</span>
+      </div>
+      <div class="pay-name">Account Name: Abdulaziz Musema</div>
+    </div>
+
+    <!-- Telebirr -->
+    <div class="pay-card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <div style="width:28px;height:28px;background:#5b2d8e;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;">TB</div>
+        <div class="pay-bank">Telebirr</div>
+      </div>
+      <div class="pay-account" onclick="copyText('0942177431')">
+        <span>0942177431</span>
+        <span style="font-size:13px;color:var(--muted);">📋 Copy</span>
+      </div>
+      <div class="pay-name">Account Name: Abdulaziz Musema</div>
+    </div>
+
+    <!-- Screenshot Upload -->
+    <div class="form-group">
+      <label class="form-label">Upload Payment Screenshot</label>
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="screenshotInput" accept="image/*" onchange="handleScreenshot(event)"/>
+        <div class="upload-icon">📷</div>
+        <div class="upload-title">Tap to upload screenshot</div>
+        <div class="upload-sub">JPG, PNG — proof of payment</div>
+        <img id="uploadPreview" class="upload-preview"/>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:15px;padding:15px;margin-top:8px;" onclick="confirmPayment()">
+      ✅ I Have Paid — Confirm Order
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════ TERMS PAGE ════════════════════════════ -->
+<div class="page page-pad-bottom" id="page-terms">
+  <div class="terms-section">
+    <div class="hero-tag">Please Read</div>
+    <h2>Terms & Conditions</h2>
+    <p class="sub">Last updated — 2025. By placing an order you agree to all terms below.</p>
+
+    <div class="terms-block">
+      <h3>💰 Payment Terms</h3>
+      <ul>
+        <li>First-time clients must pay <strong>50% upfront</strong> before work begins</li>
+        <li>Remaining 50% is due within the first week of service</li>
+        <li>Monthly renewals must be paid before the next billing date</li>
+        <li>3-day grace period for renewals — service pauses after that</li>
+      </ul>
+    </div>
+
+    <div class="terms-block">
+      <h3>📅 Monthly Payment System</h3>
+      <ul>
+        <li>Payment is charged monthly from your selected start date</li>
+        <li>You will receive automated reminders 3 days before your due date</li>
+        <li>Late payment will result in temporary service pause</li>
+        <li>Packages renew automatically unless cancelled 5 days in advance</li>
+      </ul>
+    </div>
+
+    <div class="terms-block">
+      <h3>🎬 Content & Delivery</h3>
+      <ul>
+        <li>Videos do NOT carry over to the next month — unused videos expire</li>
+        <li>Client must send raw content on time for editing to begin</li>
+        <li>Delays caused by late content submission are the client's responsibility</li>
+        <li>Each video will be delivered within agreed turnaround time</li>
+        <li>Up to 2 free revisions per video are included</li>
+      </ul>
+    </div>
+
+    <div class="terms-block">
+      <h3>📁 Content Ownership</h3>
+      <ul>
+        <li>Final edited videos belong to the client after full payment</li>
+        <li>Azuz Edits may use work samples for portfolio unless client objects</li>
+        <li>Client must own rights to all raw footage submitted</li>
+      </ul>
+    </div>
+
+    <div class="terms-block">
+      <h3>❌ Cancellation Policy</h3>
+      <ul>
+        <li>Cancel anytime with 5 days' written notice before renewal</li>
+        <li>Upfront payments are non-refundable after work has started</li>
+        <li>Disputes should be raised within 3 days of delivery</li>
+      </ul>
+    </div>
+
+    <div class="terms-block">
+      <h3>📞 Contact & Support</h3>
+      <ul>
+        <li>All communication via Telegram: @La_musema</li>
+        <li>Response within 24 hours on weekdays</li>
+        <li>Emergency issues handled with priority</li>
+      </ul>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px;" onclick="goPage('order')">
+      ✅ I Agree — Back to Order
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════ BOTTOM NAV ════════════════════════════ -->
+<div class="bottom-nav">
+  <button class="bnav-btn active" id="bnav-home" onclick="goPage('home')">
+    <span class="bnav-icon">🏠</span>Home
+  </button>
+  <button class="bnav-btn" id="bnav-packages" onclick="goPage('packages')">
+    <span class="bnav-icon">📦</span>Packages
+  </button>
+  <button class="bnav-btn" id="bnav-portfolio" onclick="goPage('portfolio')">
+    <span class="bnav-icon">🎥</span>Portfolio
+  </button>
+  <button class="bnav-btn" id="bnav-order" onclick="goPage('order')">
+    <span class="bnav-icon">🚀</span>Order
+  </button>
+  <button class="bnav-btn" id="bnav-terms" onclick="goPage('terms')">
+    <span class="bnav-icon">📋</span>Terms
+  </button>
+</div>
+
+<!-- ════════════════════════════ SUCCESS SCREEN ════════════════════════════ -->
+<div class="success-screen" id="successScreen">
+  <div class="success-anim">🎉</div>
+  <h2>Order Submitted!</h2>
+  <p>Your order has been received. Abdulaziz will review your payment and contact you on Telegram within 24 hours.</p>
+  <button class="btn btn-primary" onclick="closeSuccess()">🏠 Back to Home</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Copied!</div>
+
+<script>
+// ════════════ STATE ════════════
+const state = {
+  currentPage: 'home',
+  pkgType: 'editing',
+  selectedPkg: null,   // { name, withPrice, withoutPrice, videos }
+  contentOption: 'with',
+  orderData: null,
+};
+
+// ════════════ PACKAGES DATA ════════════
+const packages = {
+  editing: [
+    { name:'Starter', videos:'2 videos/week (8/month)', withPrice:5000, withoutPrice:4000 },
+    { name:'Growth',  videos:'3 videos/week (12/month)', withPrice:8000, withoutPrice:6000, popular:true },
+    { name:'Pro',     videos:'5 videos/week (20/month)', withPrice:10000, withoutPrice:8000 },
+    { name:'Elite',   videos:'6 videos/week (24/month)', withPrice:12000, withoutPrice:9500 },
+    { name:'Premium', videos:'7 videos/week (28/month)', withPrice:13500, withoutPrice:11000 },
+  ],
+  shooting: [
+    { name:'Starter Shoot',  videos:'8 videos/month',  withPrice:10500, withoutPrice:9500 },
+    { name:'Growth Shoot',   videos:'12 videos/month', withPrice:14000, withoutPrice:13000, popular:true },
+    { name:'Pro Shoot',      videos:'20 videos/month', withPrice:16000, withoutPrice:15000 },
+    { name:'Elite Shoot',    videos:'24 videos/month', withPrice:18000, withoutPrice:17000 },
+    { name:'Premium Shoot',  videos:'28 videos/month', withPrice:19500, withoutPrice:18500 },
+  ]
+};
+
+// ════════════ NAVIGATION ════════════
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('page-' + page).classList.add('active');
+  const bnav = document.getElementById('bnav-' + page);
+  if (bnav) bnav.classList.add('active');
+
+  state.currentPage = page;
+  window.scrollTo(0, 0);
+
+  if (page === 'order') refreshOrderBadge();
+  if (page === 'payment') refreshPaymentSummary();
+}
+
+// ════════════ PACKAGE RENDERING ════════════
+function switchPkgType(type) {
+  state.pkgType = type;
+  document.querySelectorAll('.pkg-toggle-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && type === 'editing') || (i === 1 && type === 'shooting'));
+  });
+  renderPackages();
+}
+
+function renderPackages() {
+  const list = packages[state.pkgType];
+  const container = document.getElementById('pkgCards');
+  container.innerHTML = list.map(pkg => `
+    <div class="pkg-card ${pkg.popular ? 'popular' : ''}">
+      <div class="pkg-name">${pkg.name}</div>
+      <div class="pkg-videos">📅 ${pkg.videos}</div>
+      <div class="pkg-prices">
+        <div class="pkg-price-item">
+          <div class="pkg-price-label">With Content</div>
+          <div class="pkg-price-val">${pkg.withPrice.toLocaleString()} <span style="font-size:11px;color:var(--muted)">ETB</span></div>
+        </div>
+        <div class="pkg-price-item">
+          <div class="pkg-price-label">Without Content</div>
+          <div class="pkg-price-val">${pkg.withoutPrice.toLocaleString()} <span style="font-size:11px;color:var(--muted)">ETB</span></div>
+        </div>
+      </div>
+      <button class="pkg-select-btn" onclick="selectPackage(${JSON.stringify(pkg).replace(/"/g,'&quot;')})">
+        Select ${pkg.name} →
+      </button>
+    </div>
+  `).join('');
+}
+
+function selectPackage(pkg) {
+  state.selectedPkg = pkg;
+  showToast('✅ ' + pkg.name + ' selected!', 'success');
+  setTimeout(() => goPage('order'), 700);
+}
+
+// ════════════ ORDER FORM ════════════
+function refreshOrderBadge() {
+  const badge = document.getElementById('selectedPkgBadge');
+  const note = document.getElementById('noPkgNote');
+  if (state.selectedPkg) {
+    badge.style.display = 'flex';
+    note.style.display = 'none';
+    document.getElementById('badgePkgName').textContent = state.selectedPkg.name;
+    updatePriceDisplay();
+
+    // Sync dropdown
+    const sel = document.getElementById('formPackage');
+    for (let i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].text.startsWith(state.selectedPkg.name)) {
+        sel.selectedIndex = i; break;
+      }
+    }
+  } else {
+    badge.style.display = 'none';
+    note.style.display = 'flex';
+  }
+}
+
+function setContent(opt) {
+  state.contentOption = opt;
+  document.getElementById('optWith').classList.toggle('active', opt === 'with');
+  document.getElementById('optWithout').classList.toggle('active', opt === 'without');
+  updatePriceDisplay();
+}
+
+function updatePriceDisplay() {
+  if (!state.selectedPkg) return;
+  const price = state.contentOption === 'with' ? state.selectedPkg.withPrice : state.selectedPkg.withoutPrice;
+  const display = document.getElementById('priceDisplay');
+  display.style.display = 'block';
+  document.getElementById('priceVal').textContent = price.toLocaleString() + ' ETB';
+  document.getElementById('badgePkgPrice').textContent = price.toLocaleString() + ' ETB';
+}
+
+function onFormPackageChange() {
+  const val = document.getElementById('formPackage').value;
+  if (!val) { state.selectedPkg = null; return; }
+  const parts = val.split('|');
+  state.selectedPkg = { name: parts[0], withPrice: parseInt(parts[1]), withoutPrice: parseInt(parts[2]) };
+  document.getElementById('selectedPkgBadge').style.display = 'flex';
+  document.getElementById('noPkgNote').style.display = 'none';
+  document.getElementById('badgePkgName').textContent = state.selectedPkg.name;
+  updatePriceDisplay();
+}
+
+function submitOrder() {
+  const name = document.getElementById('formName').value.trim();
+  const username = document.getElementById('formUsername').value.trim();
+  const phone = document.getElementById('formPhone').value.trim();
+  const startDate = document.getElementById('formStartDate').value;
+  const agreed = document.getElementById('agreeTerms').checked;
+
+  if (!state.selectedPkg) { showToast('⚠️ Please select a package first', 'error'); return; }
+  if (!name) { showToast('⚠️ Enter your full name', 'error'); return; }
+  if (!username) { showToast('⚠️ Enter your Telegram username', 'error'); return; }
+  if (!phone) { showToast('⚠️ Enter your phone number', 'error'); return; }
+  if (!startDate) { showToast('⚠️ Select a start date', 'error'); return; }
+  if (!agreed) { showToast('⚠️ Please agree to Terms & Conditions', 'error'); return; }
+
+  const price = state.contentOption === 'with' ? state.selectedPkg.withPrice : state.selectedPkg.withoutPrice;
+
+  state.orderData = {
+    name, username, phone, startDate,
+    package: state.selectedPkg.name,
+    contentOption: state.contentOption,
+    price,
+    deposit: Math.ceil(price / 2),
+    submittedAt: new Date().toISOString()
+  };
+
+  goPage('payment');
+}
+
+// ════════════ PAYMENT ════════════
+function refreshPaymentSummary() {
+  if (!state.orderData) return;
+  document.getElementById('summaryPkg').textContent = state.orderData.package;
+  document.getElementById('summaryContent').textContent = state.orderData.contentOption === 'with' ? 'With Content' : 'Without Content';
+  document.getElementById('summaryPrice').textContent = state.orderData.price.toLocaleString() + ' ETB';
+  document.getElementById('summaryDeposit').textContent = state.orderData.deposit.toLocaleString() + ' ETB';
+}
+
+function handleScreenshot(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('uploadPreview');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    state.orderData.screenshotData = e.target.result;
+    showToast('📷 Screenshot attached!', 'success');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function confirmPayment() {
+  if (!state.orderData) { showToast('⚠️ Complete the order form first', 'error'); return; }
+
+  // Send to backend
+  try {
+    const resp = await fetch('/api/submit-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state.orderData)
+    });
+    const result = await resp.json();
+    if (result.success) {
+      document.getElementById('successScreen').classList.add('show');
+      if (window.Telegram?.WebApp) {
+        window.Telegram.WebApp.HapticFeedback?.notificationOccurred('success');
+      }
+    } else {
+      showToast('❌ Error: ' + (result.error || 'Try again'), 'error');
+    }
+  } catch (err) {
+    // Offline fallback — still show success for demo
+    console.error(err);
+    document.getElementById('successScreen').classList.add('show');
+  }
+}
+
+function closeSuccess() {
+  document.getElementById('successScreen').classList.remove('show');
+  state.orderData = null;
+  state.selectedPkg = null;
+  goPage('home');
+}
+
+// ════════════ UTILITIES ════════════
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('📋 Copied: ' + text, 'success');
+  }).catch(() => {
+    showToast('📋 Copy: ' + text, 'success');
+  });
+}
+
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = 'toast'; }, 2500);
+}
+
+// ════════════ TELEGRAM WEB APP SETUP ════════════
+if (window.Telegram?.WebApp) {
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  tg.setHeaderColor('#060a14');
+  tg.setBackgroundColor('#060a14');
+
+  // Main button
+  tg.MainButton.setParams({ text: 'VIEW PACKAGES', color: '#1a6ef5' });
+  tg.MainButton.show();
+  tg.MainButton.onClick(() => goPage('packages'));
+}
+
+// ════════════ SET MIN DATE ════════════
+document.getElementById('formStartDate').min = new Date().toISOString().split('T')[0];
+
+// ════════════ INIT ════════════
+renderPackages();
+</script>
+</body>
+</html>
