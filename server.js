@@ -9,21 +9,22 @@ const cors = require('cors');
 
 // ── Firebase Admin ──
 const admin = require('firebase-admin');
-// REPLACE with your Firebase service account JSON path:
-const serviceAccount = require('./firebase-service-account.json');
 
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
+  credential: admin.credential.cert({
+    projectId:   process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey:  process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+  }),
 });
 const db = admin.firestore();
 
 // ── Telegram Bot ──
 const TelegramBot = require('node-telegram-bot-api');
 
-// FILL IN your values:
-const BOT_TOKEN   = process.env.BOT_TOKEN   || 'YOUR_BOT_TOKEN_HERE';
-const ADMIN_ID    = process.env.ADMIN_ID    || 'YOUR_TELEGRAM_USER_ID';   // your personal Telegram numeric ID
-const CHANNEL_ID  = process.env.CHANNEL_ID  || 'YOUR_CHANNEL_OR_GROUP_ID'; // e.g. -1001234567890
+const BOT_TOKEN   = process.env.BOT_TOKEN;
+const ADMIN_ID    = process.env.ADMIN_ID;
+const CHANNEL_ID  = process.env.CHANNEL_ID;
 
 const bot = new TelegramBot(BOT_TOKEN, { polling: false });
 
@@ -34,13 +35,11 @@ app.use(express.static(path.join(__dirname)));
 
 // ═══════════════════════════════════════════════════════════════
 //  POST /api/submit-order
-//  Receives order from Mini App, saves to Firestore, notifies via bot
 // ═══════════════════════════════════════════════════════════════
 app.post('/api/submit-order', async (req, res) => {
   try {
     const order = req.body;
 
-    // ── 1. Validate required fields ──
     const required = ['name', 'username', 'phone', 'startDate', 'package', 'contentOption', 'price'];
     for (const field of required) {
       if (!order[field]) {
@@ -48,7 +47,6 @@ app.post('/api/submit-order', async (req, res) => {
       }
     }
 
-    // ── 2. Calculate payment reminder dates ──
     const startDate = new Date(order.startDate);
     const nextPaymentDate = new Date(startDate);
     nextPaymentDate.setMonth(nextPaymentDate.getMonth() + 1);
@@ -59,10 +57,9 @@ app.post('/api/submit-order', async (req, res) => {
       afterDue:        new Date(nextPaymentDate.getTime() + 2 * 24 * 60 * 60 * 1000).toISOString(),
     };
 
-    // ── 3. Save to Firestore ──
     const docRef = await db.collection('orders').add({
       ...order,
-      screenshotData: order.screenshotData ? '[SCREENSHOT_ATTACHED]' : null, // don't store base64 in Firestore
+      screenshotData: order.screenshotData ? '[SCREENSHOT_ATTACHED]' : null,
       paymentStatus: 'pending_review',
       nextPaymentDate: nextPaymentDate.toISOString(),
       reminderDates,
@@ -71,7 +68,6 @@ app.post('/api/submit-order', async (req, res) => {
 
     console.log('✅ Order saved:', docRef.id);
 
-    // ── 4. Build Telegram notification message ──
     const contentLabel = order.contentOption === 'with' ? '📦 With Content' : '🎞️ Without Content';
     const depositAmt = Math.ceil(order.price / 2).toLocaleString();
 
@@ -96,24 +92,8 @@ app.post('/api/submit-order', async (req, res) => {
 _Order submitted at ${new Date().toLocaleString('en-GB')}_
     `.trim();
 
-    // ── 5. Send to admin personal chat ──
     await bot.sendMessage(ADMIN_ID, adminMsg, { parse_mode: 'Markdown' });
-
-    // ── 6. Send to channel/group ──
     await bot.sendMessage(CHANNEL_ID, adminMsg, { parse_mode: 'Markdown' });
-
-    // ── 7. Welcome message to client (if they started bot) ──
-    // This works only if the client has started your bot
-    // It's optional — skip if you don't need it
-    /*
-    try {
-      await bot.sendMessage(order.telegramUserId, `
-✅ Hi ${order.name}! Your order for *${order.package}* has been received.
-We'll review your payment and confirm within 24 hours.
-Questions? Message us at @La_musema
-      `.trim(), { parse_mode: 'Markdown' });
-    } catch (e) { /* client hasn't started bot */ /*}
-    */
 
     res.json({ success: true, orderId: docRef.id });
   } catch (err) {
@@ -123,7 +103,7 @@ Questions? Message us at @La_musema
 });
 
 // ═══════════════════════════════════════════════════════════════
-//  GET /api/orders — Admin: list all orders
+//  GET /api/orders
 // ═══════════════════════════════════════════════════════════════
 app.get('/api/orders', async (req, res) => {
   try {
@@ -136,7 +116,7 @@ app.get('/api/orders', async (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════════════════
-//  POST /api/update-payment — Mark payment as confirmed
+//  POST /api/update-payment
 // ═══════════════════════════════════════════════════════════════
 app.post('/api/update-payment', async (req, res) => {
   try {
@@ -153,13 +133,12 @@ app.post('/api/update-payment', async (req, res) => {
 
 // ═══════════════════════════════════════════════════════════════
 //  🔔 PAYMENT REMINDER SYSTEM
-//  Checks every hour for due reminders and sends Telegram messages
 // ═══════════════════════════════════════════════════════════════
 async function checkPaymentReminders() {
   console.log('🔔 Checking payment reminders...');
   try {
     const now = new Date();
-    const todayStr = now.toISOString().split('T')[0]; // "2025-07-15"
+    const todayStr = now.toISOString().split('T')[0];
 
     const snapshot = await db.collection('orders')
       .where('paymentStatus', 'in', ['pending_review', 'confirmed', 'active'])
@@ -178,30 +157,27 @@ async function checkPaymentReminders() {
 
       if (diffDays === 3) {
         reminderKey = 'sent3DayReminder';
-        reminderMsg = `⏰ Hi ${order.name}! Your monthly payment for *${order.package}* is due in 3 days (${dueDateStr}).\n\nAmount: *${order.price.toLocaleString()} ETB*\n\nPlease prepare your payment. 🙏`;
+        reminderMsg = `⏰ Payment reminder for ${order.name}`;
       } else if (diffDays === 0 || dueDateStr === todayStr) {
         reminderKey = 'sentDueDateReminder';
-        reminderMsg = `🔔 Hi ${order.name}! Your monthly payment for *${order.package}* is due *TODAY*.\n\nAmount: *${order.price.toLocaleString()} ETB*\n\nPlease send payment to:\n• CBE: 1000433843979\n• Telebirr: 0942177431\n\nName: Abdulaziz Musema`;
+        reminderMsg = `🔔 Payment due TODAY for ${order.name}`;
       } else if (diffDays < 0 && diffDays >= -2) {
         reminderKey = 'sentOverdueReminder';
-        reminderMsg = `⚠️ Hi ${order.name}! Your payment for *${order.package}* is *OVERDUE* by ${Math.abs(diffDays)} day(s).\n\nAmount: *${order.price.toLocaleString()} ETB*\n\nPlease complete payment to avoid service pause.\n\nCBE: 1000433843979 | Telebirr: 0942177431`;
+        reminderMsg = `⚠️ Payment OVERDUE for ${order.name}`;
       }
 
-      // Only send if not already sent this cycle
       if (reminderMsg && reminderKey && !order[reminderKey]) {
-        // Send to admin
         await bot.sendMessage(ADMIN_ID,
-          `📊 *PAYMENT REMINDER SENT*\nClient: ${order.name} (${order.username})\nPackage: ${order.package}\nDue: ${dueDateStr}`,
+          `📊 *PAYMENT REMINDER*\nClient: ${order.name} (${order.username})\nPackage: ${order.package}\nDue: ${dueDateStr}`,
           { parse_mode: 'Markdown' }
         );
 
-        // Mark as sent in Firestore
         await db.collection('orders').doc(doc.id).update({
           [reminderKey]: true,
           [`${reminderKey}At`]: now.toISOString(),
         });
 
-        console.log(`✅ Reminder sent for order ${doc.id} (${reminderKey})`);
+        console.log(`✅ Reminder sent for order ${doc.id}`);
       }
     }
   } catch (err) {
@@ -209,21 +185,17 @@ async function checkPaymentReminders() {
   }
 }
 
-// Run reminder check every hour
 setInterval(checkPaymentReminders, 60 * 60 * 1000);
-// Also run immediately on startup (after 5s delay)
 setTimeout(checkPaymentReminders, 5000);
 
 // ═══════════════════════════════════════════════════════════════
-//  Serve index.html for all routes (SPA fallback)
+//  Serve index.html
 // ═══════════════════════════════════════════════════════════════
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// ── START ──
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 Azuz Edits server running on port ${PORT}`);
-  console.log(`🌐 Open: http://localhost:${PORT}`);
 });
